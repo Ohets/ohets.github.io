@@ -253,9 +253,10 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display
 </section>
   <section id="game-video-ad" class="card">
     <h2>Game video</h2>
-    <p>Optional video content provided by GameMonetize may appear below.</p>
+    <p>Optional video content provided by GameMonetize. Load it only when you choose to watch.</p>
+    <button type="button" class="button secondary" id="load-gamemonetize-video">Load video</button>
     <div id="gamemonetize-video" style="width:100%;min-height:240px;overflow:hidden;border-radius:12px"></div>
-    
+    <p id="gamemonetize-video-status" class="game-status" role="status" aria-live="polite"></p>
   </section>
 <section id="support-ohets" class="card" aria-labelledby="support-title">
   <h2 id="support-title">Support Ohets Games</h2>
@@ -442,8 +443,22 @@ footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display
   search.addEventListener("input", render);
   category.addEventListener("change", render);
 
+const loadVideoButton = document.getElementById("load-gamemonetize-video");
+  const videoStatus = document.getElementById("gamemonetize-video-status");
+  if (loadVideoButton) {
+    loadVideoButton.addEventListener("click", () => {
+      if (!hasGameMonetizeConsent) {
+        if (videoStatus) videoStatus.textContent = "Please accept GameMonetize cookies in Cookie settings before loading video content.";
+        return;
+      }
+      loadGameMonetizeVideo();
+      loadVideoButton.disabled = true;
+      loadVideoButton.textContent = "Loading video…";
+      if (videoStatus) videoStatus.textContent = "Loading GameMonetize video content…";
+    });
+  }
+
 if (hasGameMonetizeConsent) {
-  loadGameMonetizeVideo();
   fetch(feedUrl)
     .then(response => {
       if (!response.ok) throw new Error("Feed request failed (" + response.status + ")");
